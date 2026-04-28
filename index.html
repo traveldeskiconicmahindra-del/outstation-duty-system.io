@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Outstation Duty | Employee & Admin Portal</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #eef2f8;
+      padding: 24px 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05), 0 4px 8px rgba(0, 0, 0, 0.02);
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .header {
+      background: linear-gradient(98deg, #0b2b5c 0%, #133e6f 100%);
+      padding: 28px 32px;
+      color: white;
+    }
+
+    .header h1 {
+      font-size: 1.85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      opacity: 0.85;
+      font-size: 0.9rem;
+    }
+
+    .content, form {
+      padding: 28px 32px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 12px;
+    }
+
+    .tab {
+      background: #f0f4fa;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: #1f3a6b;
+      transition: 0.2s;
+    }
+
+    .tab.active {
+      background: #1f5eef;
+      color: white;
+      box-shadow: 0 4px 10px rgba(31, 94, 239, 0.3);
+    }
+
+    .logout-btn {
+      background: #eef2fa;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #b91c1c;
+    }
+
+    .grid-2, .grid-3, .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: #1e2a44;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cfdfed;
+      border-radius: 18px;
+      font-size: 0.9rem;
+      background: #fff;
+      transition: 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #1f5eef;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(31, 94, 239, 0.2);
+    }
+
+    input[readonly], textarea[readonly] {
+      background: #f8fafd;
+      color: #2c3e5c;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: #f9fbfe;
+      border-radius: 24px;
+      padding: 18px;
+      border: 1px solid #e4edf5;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #0f2b50;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 28px 0 16px 0;
+      border-left: 5px solid #1f5eef;
+      padding-left: 16px;
+      color: #0a2540;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 20px;
+      border: 1px solid #e2edf7;
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background: #f2f6fc;
+      padding: 14px 12px;
+      text-align: left;
+      font-weight: 700;
+      color: #1f3a6b;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #eef2f8;
+    }
+
+    .pill {
+      background: #eef2ff;
+      padding: 4px 10px;
+      border-radius: 50px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .status-pending { background: #fffbeb; color: #b45309; }
+    .status-approved { background: #e6f7ec; color: #0e6a2b; }
+    .status-rejected { background: #feeceb; color: #b91c1c; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 40px;
+      font-weight: 600;
+      padding: 10px 18px;
+      transition: 0.2s;
+    }
+
+    .btn-primary { background: #1f5eef; color: white; }
+    .btn-primary:hover { background: #0e4ad0; transform: translateY(-1px); }
+    .btn-success { background: #0f7b3a; color: white; }
+    .btn-secondary { background: #eef2fa; color: #1e3a8a; }
+    .btn-danger { background: #dc2626; color: white; }
+    .small-btn { padding: 6px 12px; font-size: 0.75rem; }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0 12px;
+    }
+
+    .msg {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 24px;
+      display: none;
+    }
+
+    .msg-success { background: #e6f9ef; color: #0a5c2e; border-left: 4px solid #2e9b5e; display: block; }
+    .msg-error { background: #fff0ef; color: #b91c1c; border-left: 4px solid #dc2626; display: block; }
+    .msg-info { background: #eef6ff; color: #0755b3; display: block; }
+
+    .hidden { display: none; }
+    
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    
+    .login-box {
+      background: white;
+      max-width: 480px;
+      width: 90%;
+      border-radius: 36px;
+      padding: 32px;
+    }
+
+    .login-option {
+      border: 2px solid #e2edf7;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .login-option:hover {
+      border-color: #1f5eef;
+      background: #f8fbff;
+      transform: translateY(-2px);
+    }
+
+    .login-option.selected {
+      border-color: #1f5eef;
+      background: #eef4ff;
+    }
+
+    .login-option h3 {
+      margin-bottom: 8px;
+      color: #0b2b5c;
+    }
+
+    .login-option p {
+      color: #667085;
+      font-size: 0.85rem;
+    }
+
+    .admin-pass-field {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #e2edf7;
+    }
+
+    /* Password field styling - hidden by default, only shown when admin selected */
+    .password-input-wrapper {
+      position: relative;
+      margin-top: 12px;
+    }
+
+    .password-input-wrapper input {
+      padding-right: 45px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 5px;
+      color: #667085;
+    }
+
+    .toggle-password:hover {
+      color: #1f5eef;
+    }
+
+    .inline-flex { display: flex; gap: 12px; align-items: center; }
+    
+    .breakdown {
+      font-size: 12px;
+      color: #667085;
+      margin-top: 8px;
+      padding: 8px;
+      background: #f8fafc;
+      border-radius: 12px;
+    }
+
+    .file-upload-area {
+      border: 2px dashed #cfdfed;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      background: #fafcff;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .file-upload-area:hover {
+      border-color: #1f5eef;
+      background: #f0f6ff;
+    }
+
+    .file-upload-area.drag-over {
+      border-color: #1f5eef;
+      background: #eef4ff;
+    }
+
+    .file-list {
+      margin-top: 12px;
+      padding: 10px;
+      background: #f8fafc;
+      border-radius: 14px;
+      font-size: 13px;
+    }
+
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      background: white;
+      border-radius: 10px;
+      border: 1px solid #e2edf7;
+    }
+
+    .file-name {
+      color: #1f3a6b;
+      font-weight: 500;
+    }
+
+    .file-size {
+      color: #667085;
+      font-size: 11px;
+    }
+
+    .remove-file {
+      background: #feeceb;
+      color: #dc2626;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .remove-file:hover {
+      background: #dc2626;
+      color: white;
+    }
+
+    .upload-progress {
+      margin-top: 10px;
+      padding: 10px;
+      background: #eef4ff;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #1f5eef;
+      display: none;
+    }
+
+    .max-size-note {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 8px;
+    }
+    
+    @media (max-width: 700px) {
+      .content, form { padding: 20px; }
+      .header h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<!-- LOGIN OVERLAY -->
+<div class="overlay" id="loginOverlay">
+  <div class="login-box">
+    <h2 style="margin-bottom: 8px;">🔐 Outstation Portal</h2>
+    <p style="margin-bottom: 24px; color: #4a5a72;">Select your login type</p>
+    
+    <div class="login-option" id="employeeLoginOption">
+      <h3>👤 Employee Login</h3>
+      <p>Access duty request form - No password required</p>
+    </div>
+    
+    <div class="login-option" id="adminLoginOption">
+      <h3>🛡️ Admin Login</h3>
+      <p>Access admin dashboard - Password required</p>
+      <div class="admin-pass-field hidden" id="adminPassField">
+        <div class="password-input-wrapper">
+          <input type="password" id="adminPassInput" placeholder="Enter admin password" autocomplete="off">
+          <button type="button" class="toggle-password" id="togglePasswordBtn" style="display: none;">👁️</button>
+        </div>
+        <!-- Password hint removed for privacy - only admin knows it -->
+      </div>
+    </div>
+    
+    <button id="loginBtn" class="btn-primary" style="width:100%; margin-top: 20px;">Continue →</button>
+    <div id="loginMsg" class="msg" style="margin-top: 20px;"></div>
+  </div>
+</div>
+
+<!-- MAIN APP CONTAINER -->
+<div class="container" id="appContainer" style="display: none;">
+  <div class="card">
+    <div class="header">
+      <h1>🚐 Outstation Duty Management System</h1>
+      <p id="appHeaderText">Employee duty request form</p>
+    </div>
+    <div class="content">
+      <div class="top-bar">
+        <div>
+          <strong id="userRoleLabel">👤 Logged in: Employee</strong>
+          <div class="tabs" style="margin-top: 12px;" id="tabContainer">
+            <button class="tab active" id="employeeTabBtn">📋 Employee Form</button>
+            <button class="tab hidden" id="adminTabBtn">⚙️ Admin Dashboard</button>
+          </div>
+        </div>
+        <button class="logout-btn" id="logoutBtn">🚪 Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPLOYEE SECTION -->
+  <div id="employeeSection">
+    <div class="card">
+      <div class="header" style="background: linear-gradient(98deg, #1f4172, #1f5eef);">
+        <h2>✍️ New Outstation Duty Request</h2>
+        <p>Fill details → submit → request sent to admin for approval</p>
+      </div>
+      <form id="dutyForm">
+        <div class="section-title">👤 Employee & Department</div>
+        <div class="grid-2">
+          <div>
+            <label>Employee Name *</label>
+            <select id="empNameSelect" required>
+              <option value="">-- Select employee --</option>
+            </select>
+          </div>
+          <div><label>Employee Code</label><input id="empCodeField" readonly></div>
+          <div><label>Grade</label><input id="empGradeField" readonly></div>
+          <div><label>Daily Policy (Food+Lodge)</label><input id="dailyPolicyField" readonly></div>
+          <div><label>Department *</label>
+            <select id="deptSelect" required>
+              <option value="">Select</option>
+              <option value="Sales">Sales</option>
+              <option value="Service">Service</option>
+            </select>
+          </div>
+          <div><label>Reporting Manager Email *</label><input type="email" id="reportingEmail" required placeholder="manager@company.com"></div>
+        </div>
+
+        <div class="section-title">📌 Activity & Travel</div>
+        <div class="grid-3">
+          <div><label>Activity Name</label>
+            <select id="activitySelect">
+              <option>Field Visit</option><option>Customer Visit</option><option>Breakdown</option>
+              <option>Spare Parts Delivery</option><option>Outstation Duty</option><option>Official Training</option>
+              <option>Branch Visit</option>
+            </select>
+          </div>
+          <div><label>Primary Travel Mode</label>
+            <select id="travelModeSelect">
+              <option>Flight</option><option>Bus/Public Transport</option><option>Train</option><option>Demo Car</option>
+            </select>
+          </div>
+          <div><label>Demo Car KM (if demo car)</label><input type="number" id="demoKm" min="0" step="1" disabled></div>
+          <div><label>Trip Start Date</label><input type="date" id="startDate"></div>
+          <div><label>Trip End Date</label><input type="date" id="endDate"></div>
+          <div><label>Total Days</label><input id="totalDaysRead" readonly></div>
+          <div><label>Accommodation Option</label>
+            <select id="accommodationSelect">
+              <option value="Required">Required</option>
+              <option value="Not Required">Not Required</option>
+            </select>
+          </div>
+          <div><label>Accommodation Paid By</label>
+            <select id="accommodationPaidBy">
+              <option value="">--</option>
+              <option>Paid by Dealer</option>
+              <option>Paid by Mahindra</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title">🛣️ Route Segments (A to F)</div>
+        <div class="table-wrapper">
+          <table id="routeTable">
+            <thead><tr><th>Trip</th><th>Start Location</th><th>End Location</th><th>Secondary Mode</th></tr></thead>
+            <tbody id="routeTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="section-title">📎 File Attachment</div>
+        <div class="file-upload-area" id="fileUploadArea">
+          <div>📁 Click or drag files here</div>
+          <div style="font-size: 12px; color: #667085; margin-top: 5px;">PDF, JPG, PNG, Excel, Word up to 10MB each</div>
+          <input type="file" id="supportFiles" multiple accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.docx,.doc" style="display: none;">
+        </div>
+        <div id="fileListContainer" class="file-list" style="display: none;"></div>
+        <div id="uploadProgress" class="upload-progress"></div>
+        <div class="max-size-note">⚠️ Max file size: 10MB per file. Total files: Up to 5 files.</div>
+
+        <div class="grid-4" style="margin-top: 20px;">
+          <div class="stat-card"><div class="pill">Trip Days</div><div class="stat-number" id="displayDays">0</div></div>
+          <div class="stat-card"><div class="pill">Daily Allowance</div><div class="stat-number" id="displayDaily">₹0</div></div>
+          <div class="stat-card"><div class="pill">Est. Total</div><div class="stat-number" id="displayTotal">₹0</div></div>
+          <div class="stat-card"><div class="pill">Final Recipients</div><div id="recipientPreview" style="font-size:12px; word-break:break-all;">-</div></div>
+        </div>
+        
+        <div id="costBreakdown" class="breakdown hidden"></div>
+
+        <div class="inline-flex" style="margin: 20px 0;">
+          <input type="checkbox" id="declarationCheck" required>
+          <label>✅ I declare that all information is true and correct as per company policy.</label>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" class="btn-primary" id="submitBtn">🚀 Submit Request</button>
+          <button type="reset" class="btn-secondary">⟳ Reset Form</button>
+        </div>
+        <div id="formFeedback" class="msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN SECTION -->
+  <div id="adminSection" class="hidden">
+    <div class="card">
+      <div class="header" style="background: #0c2b4b;">
+        <h2>📊 Admin Control Hub</h2>
+        <p>Employee master, email routing, request approvals</p>
+      </div>
+      <div class="content">
+        <div class="stat-grid" id="statsDashboard"></div>
+
+        <div class="section-title">📂 Employee Master (Excel upload)</div>
+        <div class="grid-2">
+          <div><label>Upload .xlsx/.csv</label><input type="file" id="empExcelInput" accept=".xlsx,.xls,.csv"></div>
+          <div><button type="button" id="downloadTemplateBtn" class="btn-secondary">⬇️ Download CSV Template</button>
+          <button type="button" id="clearEmpBtn" class="btn-danger" style="margin-left: 10px;">🗑️ Clear All Employees</button></div>
+        </div>
+        <div id="excelMsg" class="msg"></div>
+
+        <div class="section-title">✉️ Email Routing Configuration</div>
+        <div class="grid-3">
+          <div><label>Travel Desk Email</label><input id="travelDeskConfig" placeholder="travel@iconic.com"></div>
+          <div><label>Sales Approval Emails (comma)</label><textarea id="salesMailsConfig" rows="2"></textarea></div>
+          <div><label>Service Approval Emails (comma)</label><textarea id="serviceMailsConfig" rows="2"></textarea></div>
+          <div><label>Demo Car Mail (Auto-selected when Demo Car chosen)</label><input id="demoCarMailConfig" placeholder="demo.car@iconic.com" value="iconic.tdmarshal@gmail.com"></div>
+        </div>
+        <div class="actions-row"><button id="saveMailBtn" class="btn-primary">💾 Save Mail Settings</button></div>
+        <div id="mailConfigMsg" class="msg"></div>
+
+        <div class="section-title">👥 Employee Master List</div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Name</th><th>Code</th><th>Grade</th><th>Department</th></tr></thead>
+            <tbody id="empMasterBody"></tbody>
+          </table>
+        </div>
+
+        <div class="section-title">➕ Add / Update Employee</div>
+        <div class="grid-4">
+          <input id="adminEmpName" placeholder="Full Name">
+          <input id="adminEmpCode" placeholder="Employee Code">
+          <select id="adminEmpGrade"><option value="">Grade</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+          <select id="adminEmpDept"><option value="">Department</option><option>Sales</option><option>Service</option></select>
+        </div>
+        <div class="actions-row"><button id="addUpdateEmpBtn" class="btn-primary">➕ Add / Update Employee</button></div>
+        <div id="manualEmpMsg" class="msg"></div>
+
+        <div class="section-title">✅ Outstation Duty Requests</div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Employee</th><th>Dept</th><th>Activity</th><th>Days</th><th>Est.Expense</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="requestAdminBody"></tbody>
+          </table>
+        </div>
+        <div id="requestMessage" class="msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==================== YOUR APPS SCRIPT URL ====================
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwoo8KN0cTMsjCY3cHqk9CUp48iRFZR8iUXDfw-Fl3V4Tno213pUp3KN1LZLrm2ttYu/exec';
+  
+  // STORAGE KEYS
+  const STORAGE_EMPLOYEES = 'outstation_employees_master';
+  const STORAGE_REQUESTS = 'outstation_requests_log';
+  const STORAGE_MAILER = 'outstation_mail_routing';
+  const ADMIN_PASSWORD = 'Admin@123';  // Only admin knows this password
+
+  const GRADE_POLICY = { 
+    A: { fooding: 700, lodging: 1800, total: 2500 },
+    B: { fooding: 600, lodging: 1500, total: 2100 },
+    C: { fooding: 500, lodging: 1200, total: 1700 },
+    D: { fooding: 500, lodging: 1000, total: 1500 }
+  };
+
+  let employees = [];
+  let requests = [];
+  let selectedFiles = [];
+  let mailConfig = {
+    travelDesk: "traveldesk.iconicmahindra@gmail.com",
+    sales: ["gmsales@iconicmahindra.com"],
+    service: ["dgmservice@iconicmahindra.com", "servicemanager@iconicmahindra.com"],
+    demoCar: "iconic.tdmarshal@gmail.com"
+  };
+  
+  let currentUserRole = 'Employee';
+
+  function loadData() {
+    try {
+      const storedEmp = localStorage.getItem(STORAGE_EMPLOYEES);
+      if(storedEmp) employees = JSON.parse(storedEmp);
+      else employees = [
+        { name: "Aman Sharma", code: "ICON0001", grade: "A", department: "Sales" },
+        { name: "Bikash Das", code: "ICON0002", grade: "B", department: "Service" },
+        { name: "Riya Mehta", code: "ICON0003", grade: "C", department: "Sales" },
+        { name: "Vikram Singh", code: "ICON0004", grade: "D", department: "Service" }
+      ];
+      
+      const storedReq = localStorage.getItem(STORAGE_REQUESTS);
+      if(storedReq) requests = JSON.parse(storedReq);
+      else requests = [];
+      
+      const storedMail = localStorage.getItem(STORAGE_MAILER);
+      if(storedMail) mailConfig = { ...mailConfig, ...JSON.parse(storedMail) };
+    } catch(e) { console.error("Error loading data:", e); }
+  }
+
+  function persistEmployees() { 
+    localStorage.setItem(STORAGE_EMPLOYEES, JSON.stringify(employees)); 
+    renderEmployeeDropdown();
+    renderEmployeeTable(); 
+    updateStats(); 
+  }
+  
+  function persistRequests() { 
+    localStorage.setItem(STORAGE_REQUESTS, JSON.stringify(requests)); 
+    renderAdminRequests(); 
+    updateStats(); 
+  }
+  
+  function persistMail() { localStorage.setItem(STORAGE_MAILER, JSON.stringify(mailConfig)); }
+
+  function updateStats() {
+    const statsDiv = document.getElementById('statsDashboard');
+    if(!statsDiv) return;
+    const totalReq = requests.length;
+    const approved = requests.filter(r => r.status === 'Approved').length;
+    const pending = requests.filter(r => r.status === 'Pending').length;
+    statsDiv.innerHTML = `
+      <div class="stat-card"><div class="pill">Total Employees</div><div class="stat-number">${employees.length}</div></div>
+      <div class="stat-card"><div class="pill">Total Requests</div><div class="stat-number">${totalReq}</div></div>
+      <div class="stat-card"><div class="pill">Approved</div><div class="stat-number">${approved}</div></div>
+      <div class="stat-card"><div class="pill">Pending</div><div class="stat-number">${pending}</div></div>
+    `;
+  }
+
+  function renderEmployeeDropdown() {
+    const select = document.getElementById('empNameSelect');
+    if(!select) return;
+    select.innerHTML = '<option value="">-- Select employee --</option>';
+    employees.forEach(emp => {
+      const opt = document.createElement('option');
+      opt.value = emp.code;
+      opt.textContent = `${emp.name} (${emp.code}) - Grade ${emp.grade}`;
+      select.appendChild(opt);
+    });
+  }
+
+  function renderEmployeeTable() {
+    const tbody = document.getElementById('empMasterBody');
+    if(tbody) tbody.innerHTML = employees.map(emp => `<tr><td>${emp.name}</td><td>${emp.code}</td><td>${emp.grade}</td><td>${emp.department || '-'}</td>`).join('');
+  }
+
+  function renderAdminRequests() {
+    const container = document.getElementById('requestAdminBody');
+    if(!container) return;
+    if(requests.length === 0) { container.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:40px;">No duty requests yet</td></tr>'; return; }
+    container.innerHTML = requests.slice().reverse().map((req, idx) => {
+      const originalIndex = requests.length - 1 - idx;
+      let statusClass = 'status-pending';
+      if(req.status === 'Approved') statusClass = 'status-approved';
+      if(req.status === 'Rejected') statusClass = 'status-rejected';
+      return `<tr>
+        <td>${req.createdAt || ''}</td>
+        <td><strong>${req.employeeName || ''}</strong><br><small>${req.empCode || ''}</small></td>
+        <td>${req.department || ''}</td>
+        <td>${req.activity || ''}</td>
+        <td>${req.totalDays || 0}</td>
+        <td>${req.estimatedExpense || '₹0'}</td>
+        <td><span class="pill ${statusClass}">${req.status || 'Pending'}</span></td>
+        <td><div class="inline-flex"><button class="small-btn btn-success" onclick="approveReq(${originalIndex})">✔ Approve</button><button class="small-btn btn-danger" onclick="rejectReq(${originalIndex})">✖ Reject</button></div></td>
+      </tr>`;
+    }).join('');
+  }
+
+  window.approveReq = function(idx) { if(requests[idx]) { requests[idx].status = 'Approved'; persistRequests(); showMessage('requestMessage', 'Request approved', 'success'); } };
+  window.rejectReq = function(idx) { if(requests[idx]) { requests[idx].status = 'Rejected'; persistRequests(); showMessage('requestMessage', 'Request rejected', 'info'); } };
+
+  function showMessage(elementId, msg, type) { 
+    let el = document.getElementById(elementId); 
+    if(el) { el.innerText = msg; el.className = `msg msg-${type}`; setTimeout(() => { el.className = 'msg'; el.innerText = ''; }, 3000); }
+  }
+
+  function generateTripRows() {
+    const tbody = document.getElementById('routeTbody');
+    if(!tbody) return;
+    const trips = ['Trip A','Trip B','Trip C','Trip D','Trip E','Trip F'];
+    tbody.innerHTML = '';
+    trips.forEach((trip,i) => {
+      const row = tbody.insertRow();
+      row.insertCell(0).innerHTML = `<strong>${trip}</strong>`;
+      row.insertCell(1).innerHTML = `<input type="text" name="start${i}" placeholder="Start location" style="width:100%">`;
+      row.insertCell(2).innerHTML = `<input type="text" name="end${i}" placeholder="End location" style="width:100%">`;
+      row.insertCell(3).innerHTML = `<select name="secondary${i}" style="width:100%"><option value="">--</option><option>Flight</option><option>Train</option><option>Bus</option><option>Demo Car</option><option>Taxi</option></select>`;
+    });
+  }
+
+  function updateEmployeeFields() {
+    const code = document.getElementById('empNameSelect').value;
+    const emp = employees.find(e => e.code === code);
+    if(emp) {
+      document.getElementById('empCodeField').value = emp.code;
+      document.getElementById('empGradeField').value = emp.grade;
+      const policy = GRADE_POLICY[emp.grade];
+      document.getElementById('dailyPolicyField').value = `Food: ₹${policy.fooding} + Lodge: ₹${policy.lodging} = ₹${policy.total}`;
+      updateExpensePreview();
+    } else {
+      document.getElementById('empCodeField').value = ''; 
+      document.getElementById('empGradeField').value = ''; 
+      document.getElementById('dailyPolicyField').value = '';
+    }
+  }
+
+  function calculateDailyRate(grade, accommodationRequired) {
+    const policy = GRADE_POLICY[grade];
+    if(!policy) return 0;
+    if(accommodationRequired === 'Not Required') {
+      return policy.fooding;
+    }
+    return policy.total;
+  }
+
+  function updateExpensePreview() {
+    const code = document.getElementById('empNameSelect').value;
+    const emp = employees.find(e => e.code === code);
+    if(!emp) { 
+      document.getElementById('displayTotal').innerText = '₹0'; 
+      document.getElementById('displayDays').innerText = '0';
+      document.getElementById('displayDaily').innerText = '₹0';
+      document.getElementById('costBreakdown').classList.add('hidden');
+      return; 
+    }
+    
+    const start = document.getElementById('startDate').value, end = document.getElementById('endDate').value;
+    let days = 0;
+    if(start && end) { 
+      const diff = (new Date(end) - new Date(start)) / (86400000) + 1; 
+      if(diff>0) days = Math.floor(diff); 
+    }
+    
+    document.getElementById('totalDaysRead').value = days;
+    document.getElementById('displayDays').innerText = days;
+    
+    const accommodationOption = document.getElementById('accommodationSelect').value;
+    const dailyRate = calculateDailyRate(emp.grade, accommodationOption);
+    const policy = GRADE_POLICY[emp.grade];
+    
+    document.getElementById('displayDaily').innerText = `₹${dailyRate}`;
+    const total = days * dailyRate;
+    document.getElementById('displayTotal').innerText = `₹${total.toLocaleString('en-IN')}`;
+    
+    const breakdownDiv = document.getElementById('costBreakdown');
+    if(accommodationOption === 'Not Required') {
+      breakdownDiv.innerHTML = `💰 <strong>Cost Breakdown:</strong> Fooding: ₹${policy.fooding} × ${days} days = ₹${(days * policy.fooding).toLocaleString('en-IN')} (Lodging excluded as accommodation not required)`;
+      breakdownDiv.classList.remove('hidden');
+    } else {
+      breakdownDiv.innerHTML = `💰 <strong>Cost Breakdown:</strong> Fooding: ₹${policy.fooding} + Lodging: ₹${policy.lodging} = ₹${policy.total} × ${days} days = ₹${(days * policy.total).toLocaleString('en-IN')}`;
+      breakdownDiv.classList.remove('hidden');
+    }
+    
+    updateRecipientPreview();
+  }
+
+  function updateRecipientPreview() {
+    const dept = document.getElementById('deptSelect').value;
+    let approvers = (dept === 'Sales') ? mailConfig.sales : (dept === 'Service') ? mailConfig.service : [];
+    let recipientList = [mailConfig.travelDesk, ...approvers, document.getElementById('reportingEmail').value].filter(Boolean);
+    
+    const demoCarActive = document.getElementById('travelModeSelect').value === 'Demo Car';
+    if(demoCarActive) {
+      recipientList.push(mailConfig.demoCar);
+    }
+    
+    document.getElementById('recipientPreview').innerText = recipientList.join(', ') || '—';
+  }
+
+  // File upload handling
+  function setupFileUpload() {
+    const uploadArea = document.getElementById('fileUploadArea');
+    const fileInput = document.getElementById('supportFiles');
+    const fileListContainer = document.getElementById('fileListContainer');
+    
+    uploadArea.addEventListener('click', () => fileInput.click());
+    
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('drag-over');
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.classList.remove('drag-over');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('drag-over');
+      handleFiles(e.dataTransfer.files);
+    });
+    
+    fileInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+    });
+  }
+  
+  function handleFiles(files) {
+    const maxSize = 10 * 1024 * 1024; // 10MB
+    const maxFiles = 5;
+    
+    for (let file of files) {
+      if (file.size > maxSize) {
+        showMessage('formFeedback', `File ${file.name} exceeds 10MB limit`, 'error');
+        continue;
+      }
+      
+      if (selectedFiles.length >= maxFiles) {
+        showMessage('formFeedback', `Maximum ${maxFiles} files allowed`, 'error');
+        break;
+      }
+      
+      if (!selectedFiles.find(f => f.name === file.name)) {
+        selectedFiles.push(file);
+      }
+    }
+    
+    updateFileListDisplay();
+    fileInput.value = '';
+  }
+  
+  function updateFileListDisplay() {
+    const container = document.getElementById('fileListContainer');
+    if (selectedFiles.length === 0) {
+      container.style.display = 'none';
+      container.innerHTML = '';
+      return;
+    }
+    
+    container.style.display = 'block';
+    container.innerHTML = '<strong>📎 Selected Files:</strong>';
+    
+    selectedFiles.forEach((file, index) => {
+      const sizeKB = (file.size / 1024).toFixed(2);
+      const fileDiv = document.createElement('div');
+      fileDiv.className = 'file-item';
+      fileDiv.innerHTML = `
+        <div>
+          <span class="file-name">${file.name}</span>
+          <span class="file-size">(${sizeKB} KB)</span>
+        </div>
+        <button type="button" class="remove-file" data-index="${index}">Remove</button>
+      `;
+      container.appendChild(fileDiv);
+    });
+    
+    document.querySelectorAll('.remove-file').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const index = parseInt(btn.dataset.index);
+        selectedFiles.splice(index, 1);
+        updateFileListDisplay();
+      });
+    });
+  }
+  
+  function resetFileUpload() {
+    selectedFiles = [];
+    updateFileListDisplay();
+    document.getElementById('supportFiles').value = '';
+  }
+
+  async function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function submitFormData(e) {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('submitBtn');
+    const progressDiv = document.getElementById('uploadProgress');
+    
+    if(!document.getElementById('declarationCheck').checked) { 
+      showMessage('formFeedback','Please accept declaration','error'); 
+      return; 
+    }
+    
+    const empCode = document.getElementById('empNameSelect').value;
+    const emp = employees.find(e => e.code === empCode);
+    if(!emp) { 
+      showMessage('formFeedback','Select valid employee','error'); 
+      return; 
+    }
+    
+    const dept = document.getElementById('deptSelect').value;
+    if(!dept) { 
+      showMessage('formFeedback','Select department','error'); 
+      return; 
+    }
+    
+    const start = document.getElementById('startDate').value, end = document.getElementById('endDate').value;
+    if(!start || !end) { 
+      showMessage('formFeedback','Provide trip dates','error'); 
+      return; 
+    }
+    
+    let days = Math.floor((new Date(end) - new Date(start)) / 86400000) + 1;
+    if(days <= 0) { 
+      showMessage('formFeedback','End date must be >= start date','error'); 
+      return; 
+    }
+    
+    const travelMode = document.getElementById('travelModeSelect').value;
+    if(travelMode === 'Demo Car' && !document.getElementById('demoKm').value) { 
+      showMessage('formFeedback','Enter KM for Demo Car','error'); 
+      return; 
+    }
+
+    const accommodationOption = document.getElementById('accommodationSelect').value;
+    const dailyRate = calculateDailyRate(emp.grade, accommodationOption);
+    const totalExpense = days * dailyRate;
+    const policy = GRADE_POLICY[emp.grade];
+
+    const routes = [];
+    for(let i=0;i<6;i++) {
+      const startLoc = document.querySelector(`input[name="start${i}"]`)?.value || '';
+      const endLoc = document.querySelector(`input[name="end${i}"]`)?.value || '';
+      const secMode = document.querySelector(`select[name="secondary${i}"]`)?.value || '';
+      routes.push({ trip: `Trip ${String.fromCharCode(65+i)}`, startLocation: startLoc, endLocation: endLoc, secondaryMode: secMode });
+    }
+
+    // Show uploading progress
+    submitBtn.disabled = true;
+    submitBtn.textContent = '⏳ Uploading files...';
+    progressDiv.style.display = 'block';
+    progressDiv.innerHTML = 'Processing files...';
+    
+    // Convert files to base64
+    const filePayload = [];
+    for (let i = 0; i < selectedFiles.length; i++) {
+      const file = selectedFiles[i];
+      progressDiv.innerHTML = `Uploading file ${i+1} of ${selectedFiles.length}: ${file.name}`;
+      const base64 = await fileToBase64(file);
+      filePayload.push({
+        name: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        size: file.size,
+        base64: base64
+      });
+    }
+    
+    progressDiv.innerHTML = 'Submitting request...';
+    
+    const requestPayload = {
+      employeeName: emp.name,
+      empCode: emp.code,
+      grade: emp.grade,
+      department: dept,
+      activity: document.getElementById('activitySelect').value,
+      primaryTravelMode: travelMode,
+      demoCarKm: document.getElementById('demoKm').value,
+      tripStartDate: start,
+      tripEndDate: end,
+      totalDays: days,
+      accommodation: accommodationOption,
+      accommodationPaidBy: document.getElementById('accommodationPaidBy').value,
+      reportingManagerEmail: document.getElementById('reportingEmail').value,
+      dailyRate: dailyRate,
+      foodingAmount: policy.fooding,
+      lodgingAmount: accommodationOption === 'Not Required' ? 0 : policy.lodging,
+      estimatedExpense: `₹${totalExpense.toLocaleString('en-IN')}`,
+      routes: routes,
+      files: filePayload,
+      createdAt: new Date().toLocaleString()
+    };
+    
+    // Save locally first
+    requests.push({ ...requestPayload, status: 'Pending' });
+    persistRequests();
+    
+    // Send to Google Sheet
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestPayload)
+      });
+      
+      progressDiv.style.display = 'none';
+      showMessage('formFeedback','✅ Duty request submitted successfully! Files saved to Google Drive.','success');
+    } catch(error) {
+      console.error('Error sending to sheet:', error);
+      progressDiv.style.display = 'none';
+      showMessage('formFeedback','⚠️ Request saved locally but failed to sync with Google Sheet. Check your internet connection.','error');
+    }
+    
+    // Reset form
+    document.getElementById('dutyForm').reset(); 
+    document.getElementById('demoKm').disabled = true;
+    document.getElementById('totalDaysRead').value = ''; 
+    document.getElementById('displayDays').innerText = '0';
+    document.getElementById('displayTotal').innerText = '₹0'; 
+    document.getElementById('costBreakdown').classList.add('hidden');
+    resetFileUpload();
+    updateRecipientPreview();
+    generateTripRows();
+    renderAdminRequests();
+    
+    submitBtn.disabled = false;
+    submitBtn.textContent = '🚀 Submit Request';
+  }
+
+  function initAdminUI() {
+    renderEmployeeTable(); renderAdminRequests(); updateStats();
+    document.getElementById('travelDeskConfig').value = mailConfig.travelDesk;
+    document.getElementById('salesMailsConfig').value = mailConfig.sales.join(', ');
+    document.getElementById('serviceMailsConfig').value = mailConfig.service.join(', ');
+    document.getElementById('demoCarMailConfig').value = mailConfig.demoCar;
+  }
+
+  function setUserRole(role) {
+    currentUserRole = role;
+    const employeeSection = document.getElementById('employeeSection');
+    const adminSection = document.getElementById('adminSection');
+    const employeeTabBtn = document.getElementById('employeeTabBtn');
+    const adminTabBtn = document.getElementById('adminTabBtn');
+    const userRoleLabel = document.getElementById('userRoleLabel');
+    const appHeaderText = document.getElementById('appHeaderText');
+    
+    if(role === 'Admin') {
+      employeeSection.classList.add('hidden');
+      adminSection.classList.remove('hidden');
+      employeeTabBtn.classList.add('hidden');
+      adminTabBtn.classList.remove('hidden');
+      adminTabBtn.classList.add('active');
+      userRoleLabel.innerHTML = '👤 Logged in: Admin';
+      appHeaderText.innerText = 'Admin dashboard - Manage all duty requests';
+      initAdminUI();
+    } else {
+      adminSection.classList.add('hidden');
+      employeeSection.classList.remove('hidden');
+      employeeTabBtn.classList.remove('hidden');
+      adminTabBtn.classList.add('hidden');
+      employeeTabBtn.classList.add('active');
+      userRoleLabel.innerHTML = '👤 Logged in: Employee';
+      appHeaderText.innerText = 'Employee duty request form';
+      renderEmployeeDropdown();
+    }
+  }
+
+  // Login Handling
+  let selectedLoginType = 'Employee';
+  
+  function setupLogin() {
+    const employeeOption = document.getElementById('employeeLoginOption');
+    const adminOption = document.getElementById('adminLoginOption');
+    const adminPassField = document.getElementById('adminPassField');
+    const loginBtn = document.getElementById('loginBtn');
+    const adminPassInput = document.getElementById('adminPassInput');
+    const loginMsg = document.getElementById('loginMsg');
+    const loginOverlay = document.getElementById('loginOverlay');
+    const appContainer = document.getElementById('appContainer');
+    
+    employeeOption.addEventListener('click', function() {
+      selectedLoginType = 'Employee';
+      employeeOption.classList.add('selected');
+      adminOption.classList.remove('selected');
+      adminPassField.classList.add('hidden');
+      loginMsg.className = 'msg';
+      loginMsg.innerText = '';
+      adminPassInput.value = ''; // Clear password when switching
+    });
+    
+    adminOption.addEventListener('click', function() {
+      selectedLoginType = 'Admin';
+      adminOption.classList.add('selected');
+      employeeOption.classList.remove('selected');
+      adminPassField.classList.remove('hidden');
+      loginMsg.className = 'msg';
+      loginMsg.innerText = '';
+      adminPassInput.focus(); // Focus on password field
+    });
+    
+    employeeOption.classList.add('selected');
+    
+    loginBtn.addEventListener('click', function() {
+      if(selectedLoginType === 'Admin') {
+        const password = adminPassInput.value;
+        if(password !== ADMIN_PASSWORD) { 
+          loginMsg.innerText = '❌ Invalid password. Access denied.'; 
+          loginMsg.className = 'msg msg-error'; 
+          adminPassInput.value = '';
+          return; 
+        }
+      }
+      
+      loginOverlay.style.display = 'none';
+      appContainer.style.display = 'block';
+      setUserRole(selectedLoginType);
+    });
+    
+    // Allow Enter key to submit
+    adminPassInput.addEventListener('keypress', function(e) {
+      if(e.key === 'Enter' && selectedLoginType === 'Admin') {
+        loginBtn.click();
+      }
+    });
+  }
+
+  function setupLogout() {
+    const logoutBtn = document.getElementById('logoutBtn');
+    const loginOverlay = document.getElementById('loginOverlay');
+    const appContainer = document.getElementById('appContainer');
+    const adminPassInput = document.getElementById('adminPassInput');
+    
+    logoutBtn.addEventListener('click', function() {
+      appContainer.style.display = 'none';
+      loginOverlay.style.display = 'flex';
+      adminPassInput.value = '';
+      document.getElementById('loginMsg').className = 'msg';
+      document.getElementById('loginMsg').innerText = '';
+      selectedLoginType = 'Employee';
+      document.getElementById('employeeLoginOption').classList.add('selected');
+      document.getElementById('adminLoginOption').classList.remove('selected');
+      document.getElementById('adminPassField').classList.add('hidden');
+    });
+  }
+
+  function setupEventListeners() {
+    document.getElementById('downloadTemplateBtn')?.addEventListener('click', () => {
+      const csv = "Name,Code,Grade,Department\nRajesh Kumar,EMP101,A,Sales\nPriya Singh,EMP102,B,Service";
+      const blob = new Blob([csv], {type: 'text/csv'}); 
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='employee_template.csv'; a.click();
+    });
+    document.getElementById('clearEmpBtn')?.addEventListener('click', () => { if(confirm('Delete all employees?')) { employees=[]; persistEmployees(); showMessage('excelMsg','All employees cleared','info'); } });
+    document.getElementById('saveMailBtn')?.addEventListener('click', () => {
+      mailConfig.travelDesk = document.getElementById('travelDeskConfig').value.trim();
+      mailConfig.sales = document.getElementById('salesMailsConfig').value.split(',').map(s=>s.trim()).filter(Boolean);
+      mailConfig.service = document.getElementById('serviceMailsConfig').value.split(',').map(s=>s.trim()).filter(Boolean);
+      mailConfig.demoCar = document.getElementById('demoCarMailConfig').value.trim();
+      persistMail(); updateRecipientPreview(); showMessage('mailConfigMsg','Mail settings saved','success');
+    });
+    document.getElementById('addUpdateEmpBtn')?.addEventListener('click', () => {
+      const name = document.getElementById('adminEmpName').value.trim(), code = document.getElementById('adminEmpCode').value.trim(), grade = document.getElementById('adminEmpGrade').value, dept = document.getElementById('adminEmpDept').value;
+      if(!name || !code || !grade) { showMessage('manualEmpMsg','Fill name, code, grade','error'); return; }
+      const idx = employees.findIndex(e=>e.code===code);
+      if(idx>=0) employees[idx] = { name, code, grade, department: dept };
+      else employees.push({ name, code, grade, department: dept });
+      persistEmployees(); showMessage('manualEmpMsg','Employee saved','success');
+      document.getElementById('adminEmpName').value = ''; document.getElementById('adminEmpCode').value = '';
+    });
+    document.getElementById('empExcelInput')?.addEventListener('change', e => {
+      if(e.target.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const data = new Uint8Array(ev.target.result);
+          const workbook = XLSX.read(data, {type: 'array'});
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet);
+          const newEmployees = [];
+          for(let row of rows) {
+            let name = row.Name || row.name || row['Employee Name'] || '';
+            let code = row.Code || row.code || row['Employee Code'] || '';
+            let grade = String(row.Grade || row.grade || '').toUpperCase();
+            let department = row.Department || row.department || '';
+            if(name && code && ['A','B','C','D'].includes(grade)) newEmployees.push({ name, code, grade, department });
+          }
+          if(newEmployees.length) { employees = newEmployees; persistEmployees(); showMessage('excelMsg', `Uploaded ${newEmployees.length} employees`,'success'); }
+          else showMessage('excelMsg','No valid records','error');
+        };
+        reader.readAsArrayBuffer(e.target.files[0]);
+      }
+    });
+    
+    document.getElementById('travelModeSelect')?.addEventListener('change', function() { 
+      const isDemo = this.value === 'Demo Car'; 
+      document.getElementById('demoKm').disabled = !isDemo; 
+      if(!isDemo) document.getElementById('demoKm').value = ''; 
+      updateRecipientPreview();
+    });
+    document.getElementById('startDate')?.addEventListener('change', updateExpensePreview);
+    document.getElementById('endDate')?.addEventListener('change', updateExpensePreview);
+    document.getElementById('deptSelect')?.addEventListener('change', updateRecipientPreview);
+    document.getElementById('reportingEmail')?.addEventListener('input', updateRecipientPreview);
+    document.getElementById('empNameSelect')?.addEventListener('change', updateEmployeeFields);
+    document.getElementById('accommodationSelect')?.addEventListener('change', function() { 
+      document.getElementById('accommodationPaidBy').disabled = this.value !== 'Required';
+      updateExpensePreview();
+    });
+    document.getElementById('dutyForm')?.addEventListener('submit', submitFormData);
+  }
+
+  // Initialize everything
+  loadData();
+  generateTripRows();
+  renderEmployeeDropdown();
+  updateEmployeeFields();
+  updateExpensePreview();
+  updateRecipientPreview();
+  setupLogin();
+  setupLogout();
+  setupEventListeners();
+  setupFileUpload();
+  document.getElementById('accommodationPaidBy').disabled = true;
+</script>
+</body>
+</html>
